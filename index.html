@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор стоимости заказа</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .calculator {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4fc;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            display: none;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success {
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <h1>Калькулятор стоимости заказа</h1>
+    
+    <div class="calculator">
+        <div class="form-group">
+            <label for="product">Выберите товар:</label>
+            <select id="product">
+                <option value="1500">Смартфон - 1500 руб.</option>
+                <option value="800">Наушники - 800 руб.</option>
+                <option value="2500">Планшет - 2500 руб.</option>
+                <option value="500">Флеш-накопитель - 500 руб.</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="quantity">Количество товара:</label>
+            <input type="text" id="quantity" placeholder="Введите количество">
+            <div id="quantity-error" class="error">Пожалуйста, введите корректное количество (только цифры)</div>
+        </div>
+        
+        <button id="calculate-btn">Рассчитать стоимость</button>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        // Инициализация после загрузки DOM
+        document.addEventListener('DOMContentLoaded', function() {
+            // Получаем элементы DOM
+            const productSelect = document.getElementById('product');
+            const quantityInput = document.getElementById('quantity');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resultDiv = document.getElementById('result');
+            const errorDiv = document.getElementById('quantity-error');
+            
+            // Регулярное выражение для проверки ввода (только цифры)
+            const numberRegex = /^\d+$/;
+            
+            // Функция для расчета стоимости
+            function calculateCost() {
+                // Скрываем предыдущий результат
+                resultDiv.style.display = 'none';
+                
+                // Получаем значения из формы
+                const price = parseInt(productSelect.value);
+                const quantityStr = quantityInput.value.trim();
+                
+                // Проверяем корректность ввода с помощью регулярного выражения
+                if (!numberRegex.test(quantityStr)) {
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+                
+                // Скрываем сообщение об ошибке, если ввод корректен
+                errorDiv.style.display = 'none';
+                
+                // Преобразуем количество в число
+                const quantity = parseInt(quantityStr);
+                
+                // Проверяем, что количество больше 0
+                if (quantity <= 0) {
+                    errorDiv.textContent = 'Количество должно быть больше 0';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+                
+                // Вычисляем стоимость
+                const totalCost = price * quantity;
+                
+                // Получаем название выбранного товара
+                const productName = productSelect.options[productSelect.selectedIndex].text.split(' - ')[0];
+                
+                // Отображаем результат
+                resultDiv.innerHTML = `Стоимость заказа: <span class="success">${totalCost} руб.</span><br>
+                                      (${productName} × ${quantity} шт.)`;
+                resultDiv.style.display = 'block';
+            }
+            
+            // Назначаем обработчик события на кнопку
+            calculateBtn.addEventListener('click', calculateCost);
+            
+            // Обработчик для скрытия ошибки при вводе
+            quantityInput.addEventListener('input', function() {
+                errorDiv.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
